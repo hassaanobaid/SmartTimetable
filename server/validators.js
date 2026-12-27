@@ -20,4 +20,15 @@ function validatePassword(p) {
   return errors;
 }
 
-module.exports = { EMAIL_RE, validateEmail, validatePassword };
+// Names: alphabets only. Spaces, dot, apostrophe and hyphen are allowed.
+const NAME_RE = /^[A-Za-z][A-Za-z .'-]*$/;
+
+function validateName(value, label = 'Name') {
+  const v = String(value || '').trim();
+  if (!v) return `${label} is required`;
+  if (v.length < 2) return `${label} must be at least 2 letters`;
+  if (!NAME_RE.test(v)) return `${label} can contain alphabets only (no numbers or symbols)`;
+  return null;
+}
+
+module.exports = { EMAIL_RE, NAME_RE, validateEmail, validatePassword, validateName };

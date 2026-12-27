@@ -1,7 +1,8 @@
 const express = require('express');
 const pool = require('../db');
 const { adminOnly } = require('../middleware/auth');
-const { generate } = require('../scheduler');
+const { runParallel } = require('../workerPool');
+const bus = require('../patterns/eventBus');
 const router = express.Router();
 
 router.get('/', async (req, res) => {
@@ -31,7 +32,9 @@ router.post('/generate', adminOnly, async (req, res) => {
     if (!courses.length || !rooms.length || !slots.length)
       return res.status(400).json({ error: 'Add at least one course, room and time slot before generating.' });
 
-    const result = generate({ courses, rooms, slots, sections, unavailable: new Set(av.map((a) => `${a.teacher_id}:${a.slot_id}`)) });
+    // THREADS: one worker thread per strategy runs at the same time; the best result wins.
+    const input = { courses, rooms, slots, sections, unavailable: new Set(av.map((a) => `${a.teacher_id}:${a.slot_id}`)) };
+    const { winner: result, threads } = await runParallel(input, ['backtracking', 'greedy']);
 
     await conn.beginTransaction();
     await conn.query('DELETE FROM timetable_entries');
@@ -40,8 +43,9 @@ router.post('/generate', adminOnly, async (req, res) => {
         [result.assignments.map((a) => [a.course_id, a.room_id, a.slot_id])]);
     await conn.commit();
 
-    const { assignments, ...summary } = result;
-    res.json(summary);
+    const { assignments, threadId, ...summary } = result;
+    bus.announce('timetable:generated', req, 'timetable', `${result.placed}/${result.total} classes placed by "${result.strategy}" (${threads.length} threads)`);
+    res.json({ ...summary, winner: result.strategy, threads });
   } catch (e) {
     try { await conn.rollback(); } catch {}
     console.error(e);
@@ -50,7 +54,7 @@ router.post('/generate', adminOnly, async (req, res) => {
 });
 
 router.delete('/', adminOnly, async (req, res) => {
-  try { await pool.query('DELETE FROM timetable_entries'); res.json({ ok: true }); }
+  try { await pool.query('DELETE FROM timetable_entries'); bus.announce('timetable:cleared', req, 'timetable', 'Timetable cleared'); res.json({ ok: true }); }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 

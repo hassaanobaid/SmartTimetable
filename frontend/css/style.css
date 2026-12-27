@@ -214,6 +214,24 @@ table.grid tbody tr:hover { background: none; }
 .pill.on { background: rgba(111, 227, 193, .18); border-color: rgba(111, 227, 193, .5); color: #d6fff2; }
 .proposal p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 
+/* ---------- Fixed FAQ socket widget ---------- */
+.faq-widget { position: fixed; z-index: 20; right: 22px; bottom: 22px; width: min(390px, calc(100vw - 28px)); }
+.faq-toggle { display: block; margin-left: auto; box-shadow: 0 8px 26px rgba(5, 8, 40, .45); }
+.faq-panel { margin-bottom: 10px; padding: 14px; border: 1px solid var(--edge); border-radius: 18px; background: rgba(18, 26, 78, .96); box-shadow: 0 12px 40px rgba(5, 8, 40, .5); }
+.faq-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.faq-header strong, .faq-header small { display: block; }
+.faq-header small { color: var(--muted); font-size: 12px; }
+.faq-suggestions { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; }
+.faq-suggestion { flex: 0 0 auto; max-width: 230px; padding: 5px 9px; border-radius: 9px; border: 1px solid var(--edge); background: rgba(255, 255, 255, .08); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.faq-chat { display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; padding: 4px 2px; }
+.faq-bubble { max-width: 90%; margin: 0; padding: 8px 11px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.faq-question { align-self: flex-end; background: rgba(255, 201, 74, .2); }
+.faq-answer { align-self: flex-start; background: rgba(255, 255, 255, .1); }
+.faq-error { align-self: flex-start; background: rgba(255, 110, 110, .2); }
+.faq-form { display: flex; gap: 7px; margin-top: 9px; }
+.faq-form input { flex: 1; width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
 /* ---------- Login and register ---------- */
 .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .auth-wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 22px; width: 100%; max-width: 960px; align-items: stretch; }
@@ -237,6 +255,7 @@ table.grid tbody tr:hover { background: none; }
   .auth-hero { display: none; }
   .metric { border-left: 0; }
   .bubble { max-width: 94%; }
+  .faq-widget { right: 14px; bottom: 14px; }
 }
 
 /* ---------- Threads result (timetable page) ---------- */
