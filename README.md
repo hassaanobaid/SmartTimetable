@@ -25,7 +25,8 @@ Extract the zip into a NEW folder (so nothing from your old project gets mixed i
 
 ### 1. Database
 Your `smart_timetable` database already exists, so do nothing. Just start **MySQL** in XAMPP.
-(If you ever need to create it again: phpMyAdmin, SQL tab, paste `database/database.sql`. Optional demo data: `database/sample_data.sql`, once only.)
+(If you ever need to create it again, run `npm run setup-db` from `server/`, or create/select `smart_timetable` in phpMyAdmin before running `database/database.sql`.)
+Optional demo data: select the database and run `database/sample_data.sql` once.
 
 If your MySQL root user has a password, put it in `server/.env` as `DB_PASSWORD=...`.
 
@@ -110,11 +111,11 @@ The Node.js tests use the built-in `node:test` runner and live in `server/tests/
 
 ## Deploy on Railway
 
-This repository is configured to build the web/API service from the root `Dockerfile`. Connect the repository from Railway's GitHub option and keep the service root directory as `/`; the Docker build includes both `server/` and `frontend/`.
+This repository is configured to build the web/API service from the root `Dockerfile`. Connect the repository from Railway's GitHub option and keep the service root directory as `/`; the Docker build includes `server/`, `frontend/`, and the database schema.
 
-1. Add a Railway MySQL service. In the web service's Variables, map `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` to the database service's `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, and `MYSQLDATABASE` variables. Set a strong `JWT_SECRET` in Railway Variables; production startup fails if it is missing.
-2. Initialize the Railway MySQL database with `database/database.sql` (and `database/sample_data.sql` only if demo data is wanted). The `DB_NAME` must refer to the database where those tables are created.
-3. Deploy the web service. Generate its domain under **Settings → Networking → Public Networking**. The frontend uses that same domain for the API and secure FAQ WebSocket.
+1. Add a Railway MySQL service. In the web service's Variables, map `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` to the database service's `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, and `MYSQL_DATABASE` variables. Set a strong `JWT_SECRET` in Railway Variables; production startup fails if it is missing.
+2. Deploy the web service. The container runs `npm run setup-db` against `DB_NAME` before starting the app, creating the schema and default time slots idempotently.
+3. Generate its domain under **Settings → Networking → Public Networking**. The frontend uses that same domain for the API and secure FAQ WebSocket.
 4. Optional AI: add a second service from this repository with root directory `/ai-service` and its Dockerfile. Set its `PORT` to `8000`, add `AI_API_KEY` and provider settings to that service's Variables, then set the web service's `AI_SERVICE_URL` to `http://${{AI.RAILWAY_PRIVATE_DOMAIN}}:8000` (name the AI service `AI`). No public domain is needed for the AI service.
 
 Never commit `.env` or put credentials in the repository. Railway environment variables are documented in [Railway Variables](https://docs.railway.com/variables); its [MySQL guide](https://docs.railway.com/databases/mysql) explains database service variables and connections.

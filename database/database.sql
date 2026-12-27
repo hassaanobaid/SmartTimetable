@@ -1,10 +1,7 @@
 -- =====================================================
--- Smart Timetable Generator - MySQL (XAMPP) database
--- Run this in phpMyAdmin > SQL tab, or: npm run setup-db
+-- Smart Timetable Generator schema
+-- Select the target database before running this in phpMyAdmin.
 -- =====================================================
-CREATE DATABASE IF NOT EXISTS smart_timetable
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE smart_timetable;
 
 CREATE TABLE IF NOT EXISTS users (
   id            INT AUTO_INCREMENT PRIMARY KEY,

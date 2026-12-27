@@ -1,5 +1,4 @@
--- OPTIONAL demo data. Run ONCE, after database.sql.
-USE smart_timetable;
+-- OPTIONAL demo data. Select the target database and run ONCE, after database.sql.
 
 INSERT INTO sections (name, size) VALUES ('BSSE-5A', 40), ('BSSE-5B', 35);
 INSERT INTO rooms (name, capacity, is_lab) VALUES

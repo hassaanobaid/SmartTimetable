@@ -7,8 +7,9 @@ RUN npm ci --omit=dev
 
 COPY server/ ./
 COPY frontend/ /app/frontend/
+COPY database/ /app/database/
 
 ENV NODE_ENV=production
 
 EXPOSE 8080
-CMD ["npm", "start"]
+CMD ["sh", "-c", "npm run setup-db && npm start"]
