@@ -1,7 +1,8 @@
 const express = require('express');
 const pool = require('../db');
 const { adminOnly } = require('../middleware/auth');
-const { EMAIL_RE } = require('../validators');
+const { EMAIL_RE, NAME_RE } = require('../validators');
+const bus = require('../patterns/eventBus');
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -9,9 +10,9 @@ const specs = {
   teachers: {
     table: 'teachers', orderBy: 'name',
     fields: [
-      { name: 'name', label: 'Name', type: 'text', required: true },
+      { name: 'name', label: 'Name', type: 'text', required: true, alpha: true },
       { name: 'email', label: 'Email', type: 'email' },
-      { name: 'department', label: 'Department', type: 'text' },
+      { name: 'department', label: 'Department', type: 'text', alpha: true },
     ],
   },
   sections: {
@@ -83,6 +84,7 @@ function clean(spec, body) {
       data[f.name] = v.length === 5 ? v + ':00' : v;
     } else {
       if (v.length > (f.max || 100)) errors.push(`${f.label} is too long`);
+      if (f.alpha && !NAME_RE.test(v)) errors.push(`${f.label} can contain alphabets only (no numbers or symbols)`);
       data[f.name] = v;
     }
   }
@@ -95,10 +97,22 @@ function clean(spec, body) {
 
 function dbError(e, res) {
   if (e.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'This record already exists (duplicate value).' });
-  if (e.code === 'ER_NO_REFERENCED_ROW_2') return res.status(400).json({ error: 'The selected teacher/section does not exist.' });
+  if (e.code === 'ER_NO_REFERENCED_ROW_2') return res.status(400).json({ error: 'The selected teacher or section does not exist.' });
   console.error(e);
   return res.status(500).json({ error: 'Server error: ' + e.message });
 }
+
+// DESIGN PATTERN: FACTORY
+// crudRouter(spec) is a factory: give it a description (spec) and it builds a complete
+// router (list, add, edit, delete) for that table. Teachers, rooms, sections, courses and
+// time slots are all produced by this one function.
+const validId = (req, res, next) => {
+  const n = Number(req.params.id);
+  if (!Number.isInteger(n) || n < 1) return res.status(400).json({ error: 'Invalid record id' });
+  next();
+};
+
+const label = (spec, d) => d.name || d.code || (d.day ? `${d.day} ${d.start_time}` : spec.table);
 
 function crudRouter(spec) {
   const router = express.Router();
@@ -119,11 +133,12 @@ function crudRouter(spec) {
         `INSERT INTO ${spec.table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`,
         cols.map((c) => data[c])
       );
+      bus.announce('record:created', req, spec.table, `Added ${label(spec, data)}`);
       res.status(201).json({ id: r.insertId, ...data });
     } catch (e) { dbError(e, res); }
   });
 
-  router.put('/:id', adminOnly, async (req, res) => {
+  router.put('/:id', validId, adminOnly, async (req, res) => {
     const { data, errors } = clean(spec, req.body);
     if (errors.length) return res.status(400).json({ error: errors.join('. ') });
     try {
@@ -132,13 +147,16 @@ function crudRouter(spec) {
         [...cols.map((c) => data[c]), req.params.id]
       );
       if (!r.affectedRows) return res.status(404).json({ error: 'Record not found' });
+      bus.announce('record:updated', req, spec.table, `Edited ${label(spec, data)}`);
       res.json({ id: Number(req.params.id), ...data });
     } catch (e) { dbError(e, res); }
   });
 
-  router.delete('/:id', adminOnly, async (req, res) => {
+  router.delete('/:id', validId, adminOnly, async (req, res) => {
     try {
-      await pool.query(`DELETE FROM ${spec.table} WHERE id=?`, [req.params.id]);
+      const [r] = await pool.query(`DELETE FROM ${spec.table} WHERE id=?`, [req.params.id]);
+      if (!r.affectedRows) return res.status(404).json({ error: 'Record not found' });
+      bus.announce('record:deleted', req, spec.table, `Deleted record #${req.params.id}`);
       res.json({ ok: true });
     } catch (e) { dbError(e, res); }
   });

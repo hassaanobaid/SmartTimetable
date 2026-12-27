@@ -87,13 +87,13 @@ def parse_availability():
 
 
 if __name__ == "__main__":
-    port = int(os.getenv("AI_PORT") or 8000)
+    port = int(os.getenv("PORT") or os.getenv("AI_PORT") or 8000)
     s = None
     try:
         s = llm.settings()
-        print(f"AI service on http://127.0.0.1:{port}  provider={s['provider']}  model={s['model']}")
+        print(f"AI service on port {port}  provider={s['provider']}  model={s['model']}")
     except llm.AIError as e:
         print("Warning:", e.message)
     if not llm.is_configured():
         print("No API key yet: open ai-service/.env and paste your key in AI_API_KEY, then restart.")
-    app.run(host="127.0.0.1", port=port, debug=False)
+    app.run(host="0.0.0.0", port=port, debug=False)

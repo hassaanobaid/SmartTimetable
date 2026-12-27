@@ -1,0 +1,8 @@
+.git
+.vscode
+**/node_modules
+**/.env
+**/.env.*
+**/venv
+**/__pycache__
+*.log

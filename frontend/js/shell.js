@@ -1,6 +1,7 @@
 // The sidebar and page frame shared by every page after login.
 import { api, getToken, clearToken } from './api.js';
 import { esc } from './ui.js';
+import { mountFaqWidget } from './faq-client.js';
 
 const TABS = [
   ['index.html', 'Dashboard', '🏠'],
@@ -54,5 +55,6 @@ export async function initPage(active) {
       <main class="content" id="content"></main>
     </div>`;
   document.getElementById('logout').addEventListener('click', goLogin);
+  mountFaqWidget();
   return { user, isAdmin: user.role === 'admin', main: document.getElementById('content') };
 }
