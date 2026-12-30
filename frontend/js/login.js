@@ -6,13 +6,6 @@ if (getToken()) {
   api('/auth/me').then(() => location.replace('index.html')).catch(() => clearToken());
 }
 
-// Decoration: a small week of colored glass tiles
-const hues = [210, 160, 40, 320, 270];
-const pattern = [1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0];
-document.getElementById('mini').innerHTML = pattern
-  .map((on, i) => (on ? `<i style="--h:${hues[(i * 3 + Math.floor(i / 5)) % hues.length]}"></i>` : '<i class="empty"></i>'))
-  .join('');
-
 const form = document.getElementById('form');
 const err = document.getElementById('server-err');
 const email = form.elements.email;

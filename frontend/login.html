@@ -6,16 +6,17 @@
   <title>Log in - Smart Timetable</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="auth-page">
-  <div class="auth-wrap">
-    <section class="auth-hero">
-      <div>
-        <h1>A timetable with no clashes</h1>
-        <p>Teachers, rooms and sections are checked together, so nobody is double-booked.</p>
+<body class="auth-page login-page">
+  <header class="auth-header">
+    <div class="auth-header-inner">
+      <div class="auth-brand">
+        <span class="logo" aria-hidden="true"><i style="--h:210"></i><i style="--h:160"></i><i style="--h:40"></i><i style="--h:320"></i></span>
+        <span><b>Smart Timetable</b><small>Generator</small></span>
       </div>
-      <div class="mini-week" id="mini" aria-hidden="true"></div>
-    </section>
-
+      <p>Clear timetables. Fewer conflicts.</p>
+    </div>
+  </header>
+  <main class="login-main">
     <form class="auth-card" id="form" novalidate>
       <h1>Log in</h1>
       <div id="server-err"></div>
@@ -31,7 +32,10 @@
       <button class="btn primary full" id="submit">Log in</button>
       <p class="center muted">No account yet? <a href="register.html">Register</a></p>
     </form>
-  </div>
+  </main>
+  <footer class="auth-footer">
+    Plan balanced schedules and reduce timetable conflicts.
+  </footer>
   <script type="module" src="js/login.js"></script>
 </body>
 </html>

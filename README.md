@@ -4,7 +4,7 @@ Student: Hassaan Obaid | BSSE-5A | Roll No 018 | Software Construction and Devel
 
 | Part | Technology | Folder |
 |---|---|---|
-| Frontend (glass style) | plain HTML, CSS, JavaScript (no React) | `frontend/` |
+| Frontend (professional light theme) | plain HTML, CSS, JavaScript (no React) | `frontend/` |
 | Backend and timetable algorithm | Node.js + Express | `server/` |
 | AI assistant | Python (Flask) + a free AI API key | `ai-service/` |
 | Database | MySQL (XAMPP), unchanged | `database/` |
@@ -74,8 +74,8 @@ The timetable itself is still built by the algorithm in `server/scheduler.js`, n
 
 | I want to change... | File |
 |---|---|
-| Colors, glass blur, fonts | `frontend/css/style.css` (variables at the top) |
-| Sidebar tabs | `frontend/js/shell.js` (`TABS`) |
+| Colors and fonts | `frontend/css/style.css` (variables at the top) |
+| Header navigation tabs | `frontend/js/shell.js` (`TABS`) |
 | Fields of Teachers, Rooms, Courses, Sections, Time slots | the matching `frontend/*.html` file (the `fields` list) and `server/routes/crud.js` (`specs`) |
 | Email, password, name rules | `frontend/js/validators.js` and `server/validators.js` (keep both the same) |
 | Timetable rules and algorithms (strategies) | `server/scheduler.js` |
