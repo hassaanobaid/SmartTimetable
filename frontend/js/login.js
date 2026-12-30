@@ -1,10 +1,13 @@
 import { api, getToken, setToken, clearToken } from './api.js';
 import { emailError } from './validators.js';
+import { mountFaqWidget } from './faq-client.js';
 
 // Already logged in? Go straight to the dashboard.
 if (getToken()) {
   api('/auth/me').then(() => location.replace('index.html')).catch(() => clearToken());
 }
+
+mountFaqWidget();
 
 const form = document.getElementById('form');
 const err = document.getElementById('server-err');

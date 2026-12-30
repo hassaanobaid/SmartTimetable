@@ -34,7 +34,7 @@ const FAQS = [
   },
   {
     question: 'Where can I manage teachers, rooms, and courses?',
-    answer: 'After signing in, use the Teachers, Rooms, Courses, Sections, Time slots, and Availability pages from the navigation sidebar.',
+    answer: 'After signing in, use the Teachers, Rooms, Courses, Sections, Time slots, and Availability pages from the header navigation.',
     keywords: ['manage teachers', 'manage rooms', 'manage courses', 'where can i manage'],
   },
   {

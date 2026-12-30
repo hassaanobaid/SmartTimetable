@@ -122,7 +122,7 @@ Never commit `.env` or put credentials in the repository. Railway environment va
 
 ## Project FAQ socket
 
-The FAQ widget appears on signed-in pages and uses a browser WebSocket connection to `/faq` on the Node server's existing HTTP port. The server stores its fixed questions and answers in `server/faq-server.js`; it serves the question list and answers without querying the database or AI service. The browser automatically selects `ws:` locally and `wss:` on HTTPS deployments.
+The FAQ widget appears on the login, registration, and signed-in pages and uses a browser WebSocket connection to `/faq` on the Node server's existing HTTP port. The server stores its eight fixed questions and answers in `server/faq-server.js`; it serves the question list and answers without querying the database or AI service. The browser automatically selects `ws:` locally and `wss:` on HTTPS deployments.
 
 ## Troubleshooting
 

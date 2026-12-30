@@ -1,5 +1,8 @@
 import { api, setToken } from './api.js';
 import { bindChecklist, emailError, nameError, passwordOk } from './validators.js';
+import { mountFaqWidget } from './faq-client.js';
+
+mountFaqWidget();
 
 const form = document.getElementById('form');
 const err = document.getElementById('server-err');
